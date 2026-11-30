@@ -11,10 +11,10 @@ function database(): PDO
     }
 
     $host = getenv('DB_HOST') ?: '127.0.0.1';
-    $port = getenv('DB_PORT') ?: '3307';
+    $port = getenv('DB_PORT') ?: '3306';
     $database = getenv('DB_DATABASE') ?: 'HomeServices';
     $username = getenv('DB_USERNAME') ?: 'root';
-    $password = getenv('DB_PASSWORD') ?: 'Senai@123';
+    $password = getenv('DB_PASSWORD') ?: '';
 
     $dsn = "mysql:host={$host};port={$port};dbname={$database};charset=utf8mb4";
 
@@ -27,3 +27,4 @@ function database(): PDO
     return $connection;
 }
 
+ 

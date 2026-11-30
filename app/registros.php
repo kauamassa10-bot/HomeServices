@@ -31,8 +31,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($acao === 'excluir_categoria') {
             $id_cat = (int) $_POST['id_categoria'];
-            delete($pdo, 'categoria', 'id_categoria = ?', [$id_cat]);
-            $mensagem = "Categoria #{$id_cat} excluída com sucesso.";
+            $temServico = read($pdo, 'servico', 'id_categoria = ?', [$id_cat]);
+            $temSolicitacao = read($pdo, 'solicitacao', 'id_categoria = ?', [$id_cat]);
+
+            if ($temServico || $temSolicitacao) {
+                $erro = "Não é possível excluir esta categoria pois existem serviços ou solicitações vinculados a ela.";
+            } else {
+                delete($pdo, 'categoria', 'id_categoria = ?', [$id_cat]);
+                $mensagem = "Categoria #{$id_cat} excluída com sucesso.";
+            }
         }
 
         if ($acao === 'alternar_status') {
@@ -70,7 +77,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $mensagem = "Serviço #{$id_serv} excluído com sucesso.";
         }
     } catch (Throwable $e) {
-        $erro = "Não foi possível concluir a ação (verifique se o registro possui vínculos ativos): " . $e->getMessage();
+        if ((string) $e->getCode() === '23000') {
+            $erro = "Não é possível excluir este registro pois ele possui histórico vinculado no sistema.";
+        } else {
+            $erro = "Não foi possível concluir a operação no momento.";
+        }
     }
 }
 
